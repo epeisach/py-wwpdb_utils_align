@@ -78,7 +78,7 @@ jobs:
 
     - script: |
         rm -rf "$(System.DefaultWorkingDirectory)/build"
-        cibuildwheel --only "cp15*" --output-dir "$(System.DefaultWorkingDirectory)/dist" .
+        CIBW_BUILD="cp315-*" cibuildwheel --output-dir "$(System.DefaultWorkingDirectory)/dist" .
       displayName: "Build binary wheels"
 
     # Check the install artifacts
