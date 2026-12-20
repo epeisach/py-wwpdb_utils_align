@@ -53,7 +53,7 @@ jobs:
         rm -rf "$(System.DefaultWorkingDirectory)/build"
         cibuildwheel --output-dir "$(System.DefaultWorkingDirectory)/dist" .
       env: 
-        CIBW_BUILD: "cp312-* cp313-* cp314-* cp315-*" 
+        CIBW_BUILD: "cp312-* cp313-* cp314* cp315*" 
       displayName: "Build newer python binary wheels"
 
     # Check the install artifacts
