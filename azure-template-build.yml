@@ -11,7 +11,7 @@ parameters:
   fixtures: ""
 
 jobs:
-- job: ${{ format('build_packages_{0}_{1}', parameters.tox, parameters.os) }}
+- job: ${{ format('build_packages_{0}_{1}', parameters.tox, parameters.os) }}_std
 
   pool:
     ${{ if eq(parameters.os, 'macos') }}:
@@ -42,6 +42,43 @@ jobs:
     - script: |
         rm -rf "$(System.DefaultWorkingDirectory)/build"
         cibuildwheel --output-dir "$(System.DefaultWorkingDirectory)/dist" .
+      displayName: "Build binary wheels"
+
+    # Check the install artifacts
+    - script: ls -lR "$(System.DefaultWorkingDirectory)/dist"
+      displayName: "Listing of installed software"
+   #
+    - publish: $(System.DefaultWorkingDirectory)/dist
+      artifact: ${{ format('sw_{0}_{1}_pkg', parameters.tox, parameters.os) }}
+
+
+# Builds python 3.15 and newer wheels for linux and macos - after standard builds are complete
+- job: ${{ format('build_packages_{0}_{1}', parameters.tox, parameters.os) }}
+
+  pool:
+    ${{ if eq(parameters.os, 'macos') }}:
+      vmImage: 'macOS-latest'
+    ${{ if eq(parameters.os, 'linux') }}:
+      vmImage: 'ubuntu-latest'
+  dependsOn: ${{ format('build_packages_{0}_{1}', parameters.tox, parameters.os) }}_std
+  #
+  steps:
+    - task: UsePythonVersion@0
+      inputs:
+        versionSpec: ${{ parameters.python }}
+        addToPath: true
+      displayName: setup python
+
+    # Checkout repository
+    - checkout: self
+      submodules: true
+
+    - script: pip install --upgrade pip cibuildwheel==4.4.0 build
+      displayName: Install build tools
+
+    - script: |
+        rm -rf "$(System.DefaultWorkingDirectory)/build"
+        cibuildwheel --only "cp15*" --output-dir "$(System.DefaultWorkingDirectory)/dist" .
       displayName: "Build binary wheels"
 
     # Check the install artifacts
