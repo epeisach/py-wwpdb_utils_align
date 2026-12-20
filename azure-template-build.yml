@@ -78,7 +78,9 @@ jobs:
 
     - script: |
         rm -rf "$(System.DefaultWorkingDirectory)/build"
-        CIBW_BUILD="cp315-*" cibuildwheel --output-dir "$(System.DefaultWorkingDirectory)/dist" .
+        cibuildwheel --output-dir "$(System.DefaultWorkingDirectory)/dist" .
+      env: 
+        CIBW_BUILD="cp315-*" 
       displayName: "Build binary wheels"
 
     # Check the install artifacts
@@ -86,4 +88,4 @@ jobs:
       displayName: "Listing of installed software"
    #
     - publish: $(System.DefaultWorkingDirectory)/dist
-      artifact: ${{ format('sw_{0}_{1}_pkg', parameters.tox, parameters.os) }}
+      artifact: ${{ format('sw_{0}_{1}_pkg', parameters.tox, parameters.os) }}_extra
