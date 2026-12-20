@@ -42,11 +42,8 @@ jobs:
     - download: current
       artifact: ${{ format('sw_{0}_{1}_pkg', parameters.tox,  parameters.os) }}
 
-    - download: current_extras
-      artifact: ${{ format('sw_{0}_{1}_pkg', parameters.tox,  parameters.os) }}_extra
-
     #
-    - script: ls -lR $(Pipeline.Workspace)/${{ format('sw_{0}_{1}_pkg', parameters.tox, parameters.os) }} $(Pipeline.Workspace)/${{ format('sw_{0}_{1}_pkg', parameters.tox, parameters.os) }}_extra
+    - script: ls -lR $(Pipeline.Workspace)/${{ format('sw_{0}_{1}_pkg', parameters.tox, parameters.os) }}
       displayName: "Listing of downloaded artifacts"
     #
     - script: python -m pip install --upgrade pip twine 
@@ -59,11 +56,11 @@ jobs:
         secureFile: 'PYPIRC-AZURE'
 
     - ${{ if startsWith(parameters.os, 'linux') }}:
-      - script: twine upload --verbose --skip-existing -r pypi  --config-file $(pypicred.secureFilePath) $(Pipeline.Workspace)/${{ format('sw_{0}_{1}_pkg', parameters.tox, parameters.os) }}/* $(Pipeline.Workspace)/${{ format('sw_{0}_{1}_pkg', parameters.tox, parameters.os) }}_extra/*
+      - script: twine upload --verbose --skip-existing -r pypi  --config-file $(pypicred.secureFilePath) $(Pipeline.Workspace)/${{ format('sw_{0}_{1}_pkg', parameters.tox, parameters.os) }}/*
         displayName: "Linux upload sdist and source wheel to PyPi ..."
         continueOnError: true
     #
     - ${{ if startsWith(parameters.os, 'macos') }}:
-      - script: twine upload --verbose --skip-existing -r pypi  --config-file $(pypicred.secureFilePath) $(Pipeline.Workspace)/${{ format('sw_{0}_{1}_pkg', parameters.tox, parameters.os) }}/* $(Pipeline.Workspace)/${{ format('sw_{0}_{1}_pkg', parameters.tox, parameters.os) }}_extra/*
+      - script: twine upload --verbose --skip-existing -r pypi  --config-file $(pypicred.secureFilePath) $(Pipeline.Workspace)/${{ format('sw_{0}_{1}_pkg', parameters.tox, parameters.os) }}/*
         displayName: "Mac upload binary wheel to PyPi ..."
         continueOnError: true
